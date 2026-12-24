@@ -1,0 +1,451 @@
+@import 'tailwindcss' source('../../');
+@import './dashboard.css';
+@import './daily.css';
+
+html {
+  background: #080808;
+}
+html[data-invert='true'] {
+  background: #fbfbf9;
+}
+button:not(:disabled),
+a,
+input[type='checkbox'] {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+.mi-shell .mi-command {
+  grid-column: -2;
+}
+.mi-shell .mi-command .exit {
+  width: auto;
+  padding: 0 10px;
+}
+.mi-shell .link,
+a.link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  padding: 4px 0;
+  font-weight: 500;
+}
+.mi-shell .link:hover {
+  text-decoration-thickness: 2px;
+}
+.mi-shell .feedback,
+.mi-shell [role='alert'] {
+  padding: 14px 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-left: 2px solid;
+  background: var(--panel);
+  margin: 12px 0;
+  letter-spacing: -0.01em;
+}
+.mi-shell .stack [role='alert'] {
+  margin: 0;
+}
+.mi-shell .narrow {
+  padding: clamp(32px, 6vw, 78px) 5cqw;
+  margin: 0 auto;
+  max-width: calc(530px + 10cqw);
+  overflow-wrap: anywhere;
+}
+.mi-shell .narrow.wide {
+  max-width: calc(840px + 10cqw);
+}
+.mi-shell .narrow h1 {
+  font-size: clamp(36px, 5vw, 54px);
+  margin: 15px 0;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.narrow .stack {
+  margin-top: 32px;
+}
+.stack label,
+legend {
+  font-size: 14px;
+  font-weight: 480;
+}
+.mi-shell :is(input:not([type='checkbox']), select) {
+  appearance: auto;
+  width: 100%;
+  border: 1px solid var(--fine);
+  border-radius: 7px;
+  height: 46px;
+  padding: 0 13px;
+  margin-top: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  letter-spacing: -0.03em;
+}
+.mi-shell :is(input, select):focus {
+  outline: none;
+  border-color: var(--ink);
+}
+.mi-shell input[type='checkbox'] {
+  height: 17px;
+  width: 17px;
+  accent-color: var(--ink);
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.mi-shell input[type='checkbox']:focus-visible {
+  outline: 1px solid;
+}
+.mi-shell input::placeholder {
+  font-size: 14px;
+  color: var(--soft);
+}
+.options,
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+}
+.options {
+  margin-top: 10px;
+  gap: 8px;
+}
+.options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: var(--thin);
+  border-radius: 6px;
+  padding: 12px;
+  cursor: pointer;
+}
+.options label:has(:checked) {
+  background: var(--panel);
+}
+.access {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 9cqw;
+  padding: 6cqw 7cqw;
+  min-height: calc(100svh - 69px);
+}
+.cover {
+  font-weight: 540;
+  letter-spacing: -0.08em;
+  font-size: clamp(54px, 7.35cqw, 100px);
+  line-height: 0.98;
+}
+.cover span {
+  color: var(--soft);
+}
+.cover svg {
+  width: 100%;
+  height: 16cqw;
+  margin: 5cqw 0 1.6cqw;
+}
+.mi-shell .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 11px;
+}
+.mi-shell .access-form {
+  margin: auto;
+  width: 100%;
+  max-width: 372px;
+  min-width: 0;
+}
+.mi-shell .access h1 {
+  font-size: clamp(32px, 3.65cqw, 46px);
+  margin-bottom: 12px;
+  letter-spacing: -0.061em;
+}
+.mi-shell .access .mi-cta {
+  height: 46px;
+  margin-top: 6px;
+  font-size: 15px;
+  gap: 12px;
+}
+.mi-shell .access .mi-cta span {
+  font-size: 20px;
+  font-weight: 400;
+}
+.access .text-center span {
+  margin-right: 6px;
+}
+.secret {
+  display: block;
+  position: relative;
+}
+.mi-shell .secret input {
+  padding-right: 62px;
+}
+.mi-shell .secret button {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 46px;
+  width: 62px;
+  font-size: 13px;
+}
+.google {
+  border-radius: 7px;
+  min-height: 44px;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+}
+.divider:before,
+.divider:after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.mi-shell button.drop {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 196px;
+  border: 1px dashed var(--soft);
+  border-radius: 9px;
+  margin: 20px 0;
+  font-size: 16px;
+}
+.drop strong {
+  font-weight: 500;
+}
+.mi-shell button.drop:is(:hover, .dragging) {
+  background: var(--panel);
+}
+.history {
+  margin-top: 40px;
+}
+.review {
+  overflow-y: auto;
+  max-height: 54svh;
+  border-block: var(--thin);
+}
+.overview {
+  position: sticky;
+  top: 0;
+  padding: 16px 4px;
+  background: var(--paper);
+}
+.overview input {
+  margin-right: 8px;
+}
+.record {
+  display: grid;
+  grid-template-columns: 18px 42px 102px 1fr 1fr;
+  gap: 4px 12px;
+  border-top: var(--thin);
+  padding: 12px 4px;
+  align-items: start;
+  cursor: pointer;
+}
+.record small,
+.skipped {
+  color: var(--dim);
+  display: block;
+}
+.record.skipped {
+  display: grid;
+  cursor: default;
+}
+.record .issue {
+  grid-column: 3/-1;
+  color: var(--ink);
+}
+.record:hover {
+  background: var(--panel);
+}
+@container (max-width:760px) {
+  .access {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 32px;
+    padding: 32px 7cqw 50px;
+    min-height: auto;
+  }
+  .cover {
+    max-width: 372px;
+    width: 100%;
+  }
+  .cover svg {
+    height: clamp(64px, 20cqw, 104px);
+    margin: 0;
+  }
+  .cover > div,
+  .mi-shell .days {
+    display: none;
+  }
+  .mi-shell .access h1 {
+    font-size: 35px;
+    margin-bottom: 4px;
+  }
+  .record {
+    grid-template-columns: 18px 32px 1fr 1fr;
+    gap: 6px;
+  }
+  .record span:nth-child(3) {
+    grid-column: 3/-1;
+  }
+  .record span:nth-child(3) small {
+    display: none;
+  }
+  .record span:nth-child(4) {
+    grid-column: 3;
+  }
+}
+@container (max-width:490px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .options label {
+    padding: 11px 8px;
+    gap: 7px;
+    font-size: 13px;
+  }
+  .mi-shell .narrow .mi-line {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+.mi-shell .mi-smgraph:has(span) {
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-end;
+}
+.mi-shell .mi-health .history-filter {
+  font-size: 13px;
+  max-width: 54%;
+  height: 38px;
+  margin: 0;
+}
+.mi-shell .log-row {
+  overflow-wrap: anywhere;
+}
+.mi-shell .log-row .mi-code {
+  white-space: normal;
+  text-align: right;
+}
+@container (max-width:661px) {
+  .mi-shell .mi-smgraph:has(span) {
+    justify-content: start;
+    margin-top: 0;
+  }
+  .mi-shell .mi-bottom {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--paper);
+    padding-bottom: env(safe-area-inset-bottom);
+    z-index: 2;
+  }
+  .mi-shell .mi-sheet {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+}
+.mi-shell .walk-length {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.mi-shell .walk-length input[type='number'] {
+  width: 90px;
+  margin-top: 0;
+}
+.walk-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin-top: 10px;
+}
+.mi-shell .walk-days label {
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  border: var(--thin);
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--dim);
+  cursor: pointer;
+}
+.walk-days label:has(:checked) {
+  background: var(--ink);
+  color: var(--paper);
+}
+.walk-days label:has(:focus-visible) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.stat-plot {
+  display: block;
+  min-width: 0;
+  align-self: end;
+  text-align: right;
+}
+.stat-plot .previous {
+  display: block;
+  white-space: nowrap;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.lab-stat .mi-smgraph {
+  max-width: 120px;
+  margin: 0 0 6px auto;
+  height: 32px;
+}
+@container (max-width:935px) {
+  .mi-shell .mi-stats .lab-stat {
+    display: block;
+  }
+  .lab-stat .stat-plot {
+    text-align: left;
+  }
+  .mi-shell .lab-stat .mi-smgraph {
+    margin: 6px 0;
+    width: 85%;
+    height: 18px;
+  }
+  .mi-shell .lab-stat .mi-k svg {
+    display: none;
+  }
+}
+@container (max-width:500px) {
+  .mi-shell .mi-stats .lab-stat .mi-n small {
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0;
+    margin-top: 3px;
+  }
+  .mi-shell .mi-stats .lab-stat .mi-k {
+    font-size: clamp(10px, 3cqw, 12px);
+  }
+  .stat-plot .previous {
+    font-size: 10px;
+  }
+  .mi-shell .lab-stat .mi-n {
+    margin-bottom: 3px;
+  }
+}

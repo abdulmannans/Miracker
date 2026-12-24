@@ -1,0 +1,29 @@
+date,category,metric,value,unit,reference_low,reference_high,reference_text,context
+2026-04-07,body,height,168,cm,,,,
+2026-04-07,body,weight,73.6,kg,,,,
+2026-04-07,body,resting_hr,71,bpm,,,,
+2026-04-07,activity,steps,5720,count,,,,
+2026-04-07,activity,walk_duration,10,min,,,,Park loop
+2026-04-07,activity,walk_distance,720,m,,,,Park loop in 10 minutes
+2026-04-07,activity,row_repetitions,8,reps,,,,"Single arm row at 4 kg, right arm"
+2026-04-07,wellbeing,sleep,7,h,,,,
+2026-04-07,wellbeing,stress,3,1-5,,,,1 very low to 5 very high
+2026-04-07,habit,cigarettes,0,count,,,,
+2026-04-07,lab,LDL,109,mg/dL,,,,Calculated
+2026-04-07,lab,HDL,58,mg/dL,,,,
+2026-04-07,lab,triglycerides,102,mg/dL,,,,
+2026-04-07,lab,HbA1c,5.4,%,,,,
+2026-04-07,lab,vitamin_D_25_OH,34,ng/mL,,,,
+2026-04-07,lab,vitamin_B12,485,pg/mL,,,,
+2026-04-07,preference,diet,vegetarian,,,,,
+2026-04-07,preference,cuisine,Indian,,,,,
+2026-04-07,preference,cuisine,Mediterranean,,,,,
+2026-05-05,body,weight,73.2,kg,,,,
+2026-05-05,body,resting_hr,69,bpm,,,,
+2026-05-05,activity,steps,6010,count,,,,
+2026-05-05,activity,walk_duration,10,min,,,,Park loop
+2026-05-05,activity,walk_distance,780,m,,,,Park loop in 10 minutes
+2026-05-05,activity,row_repetitions,10,reps,,,,"Single arm row at 4 kg, right arm"
+2026-05-05,wellbeing,sleep,7.5,h,,,,
+2026-05-05,wellbeing,stress,2,1-5,,,,1 very low to 5 very high
+2026-05-05,habit,cigarettes,0,count,,,,

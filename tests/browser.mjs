@@ -1,0 +1,183 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { chromium } from 'playwright-core'
+import { start } from './support.mjs'
+import { dayIn, dayOffset } from '../shared/health.ts'
+
+// Only use an ephemeral Chrome context and a server running in a fresh local folder.
+async function fixture(t) {
+  const api = await start(t)
+  const browser = await chromium.launch({ channel: 'chrome', headless: true })
+  t.after(() => browser.close())
+  const context = await browser.newContext({ timezoneId: 'UTC', viewport: { width: 390, height: 844 } })
+  const page = await context.newPage()
+  page.setDefaultTimeout(5500)
+  const errors = []
+  page.on('pageerror', (e) => errors.push(e.message))
+  t.after(() => assert.deepEqual(errors, []))
+  const button = (name) => page.getByRole('button', { name, exact: typeof name === 'string' })
+  const click = async (name) => button(name).click()
+  const field = (name) =>
+    ['Status', 'Strength day'].includes(name)
+      ? page.getByRole('combobox', { name, exact: true })
+      : page.getByLabel(name, { exact: true })
+  const text = (name) =>
+    page
+      .getByText(name, { exact: typeof name === 'string' })
+      .first()
+      .waitFor({ state: 'visible' })
+  return { api, context, page, button, click, field, text }
+}
+test('Chrome mobile · review, medication, reminders, offline reload, reconnect, conflict and sign out', async (t) => {
+  const { api, context, page, button, click, field, text } = await fixture(t)
+  await page.goto(api.origin)
+  await field('Email address').fill('screen@example.test')
+  await page.getByPlaceholder('At least 12 characters').fill('Example-temporary.342')
+  await click('Create account')
+  await text('Set your routine')
+  await field('Cigarette counter').check()
+  await page.getByText(/^Medications ·/).click()
+  await click(/Add medication/)
+  await field('Medicine name').fill('Example medicine')
+  await field('Prescribed dose or instructions').fill('Test label')
+  await field('Scheduled time').fill('20:00')
+  await click('Add reminder at dose time')
+  await click(/Review routine/)
+  await text('Medication schedule')
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  if (process.env.MIRACKER_SHOTS) await page.screenshot({ path: '/private/tmp/mi-routine-screen.png' })
+  const cookie = async () => {
+    const c = (await context.cookies()).find((c) => c.name === 'miracker_session')
+    return c.name + '=' + c.value
+  }
+  const session = await cookie()
+  const me = async () => (await api('me', undefined, session)).data
+  assert.equal((await me()).profile, null)
+  await click('Back to edit')
+  await click(/Review routine/)
+  await click('Approve routine')
+  await click(/Skip for now/)
+  await text('Daily routine')
+  assert.equal((await me()).profile.alerts.items.length, 1)
+  await click('Customize')
+  // An isolated context exercises permission and device fallback, with no real push or OS notifications.
+  await context.grantPermissions(['notifications'], { origin: api.origin })
+
+  await page.evaluate(() => {
+    Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => undefined })
+    ServiceWorkerRegistration.prototype.showNotification = async function (title, options) {
+      document.documentElement.dataset.testNotification = title + ' ' + options.body
+    }
+  })
+  await click('Enable notifications')
+  await text('While Miracker is open')
+  await click('Send test notification')
+  await text('Test sent to this browser.')
+  assert.match(await page.locator('html').getAttribute('data-test-notification'), /Miracker Test reminder/)
+  await click('Turn off')
+  await click('Enable offline')
+  await text('Ready for offline use.')
+  await click('Cancel')
+  await text('Daily routine')
+  await context.setOffline(true)
+  await text(/Offline/)
+  await click('Morning walk')
+  await text(/1 pending/)
+  await click('Add a cigarette')
+  await text(/2 pending/)
+  await click(/Example medicine/)
+  await text('Dose record')
+  await field('Status').selectOption('Taken')
+  await click('Save record')
+  await text(/3 pending/)
+  await click('Health')
+  await click(/Add reading/)
+  await field('Value (kg)').fill('70')
+  await click('Save reading')
+  await text(/4 pending/)
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await text('Daily routine')
+  await text(/4 pending/)
+  assert.equal(await button('Morning walk').getAttribute('aria-pressed'), 'true')
+  assert.ok(await button(/Example medicine.*Taken/).count())
+  assert.equal((await me()).logs.length, 0)
+  await api('daily', { day: dayIn('UTC'), kind: 'smoking', value: '3', previous: null }, session)
+  await context.setOffline(false)
+  await text(/Review a conflicting entry/)
+  await click('Review')
+  await text('Saved online')
+  await click('Keep online')
+  await page.locator('.sync-banner').waitFor({ state: 'detached' })
+  await page.reload()
+  await text('Daily routine')
+  const result = await me()
+  assert.ok(result.checks.some((c) => c.task === 'Morning walk'))
+  assert.equal(result.logs.find((l) => l.kind === 'smoking').value, '3')
+  assert.equal(result.logs.filter((l) => l.kind.startsWith('dose:')).length, 1)
+  assert.equal(result.entries[0].value, '70')
+  const privateUrls = await page.evaluate(async () => {
+    const keys = await caches.keys()
+    const entries = await Promise.all(
+      keys.map(async (k) => (await (await caches.open(k)).keys()).map((req) => req.url)),
+    )
+    return entries.flat().filter((u) => u.includes('/api/'))
+  })
+  assert.deepEqual(privateUrls, [])
+  await click('Customize')
+  await field('Walking minutes per week').fill('140')
+  await click('Review changes')
+  await text('→ 140 min')
+  assert.equal((await me()).profile.target, 120)
+  await click('Approve changes')
+  await text('Daily routine')
+  assert.equal((await me()).profile.target, 140)
+  await click('Customize')
+  await click('Sign out')
+  await button('Create account').waitFor()
+  assert.equal(await page.evaluate(() => localStorage.getItem('miracker:trusted')), null)
+})
+test('Chrome desktop · two consistent weeks unlock approval without auto-changing the schedule', async (t) => {
+  const { api, context, page, click, text, field } = await fixture(t)
+  const { cookie } = await api('auth/email', {
+    action: 'signup',
+    email: 'strength@example.test',
+    password: 'Example-temporary.342',
+  })
+  await context.addCookies([{ name: 'miracker_session', value: cookie.split('=')[1], url: api.origin }])
+  const day = dayIn('UTC')
+  await api(
+    'profile',
+    { zone: 'UTC', goal: 'Move more', tracks: ['Evening walk'], eveningMinutes: 10, target: 70 },
+    cookie,
+  )
+  for (let i = 1; i <= 14; i++)
+    await api(
+      'check',
+      {
+        task: 'Evening walk',
+        day: dayOffset(day, -i),
+        amount: 1,
+        previous: 0,
+        previousSeconds: null,
+        planned: 10,
+      },
+      cookie,
+    )
+  await page.setViewportSize({ width: 1280, height: 860 })
+  await page.goto(api.origin)
+  await click('Review options')
+  await text('Review your routine')
+  if (process.env.MIRACKER_SHOTS) await page.screenshot({ path: '/private/tmp/mi-exercise-screen.png' })
+  await field('Strength day').selectOption('Thu')
+  await click('Cancel')
+  const me = async () => (await api('me', undefined, cookie)).data
+  assert.equal((await me()).profile.strengthDays, undefined)
+  await click('Review options')
+  await text('Review your routine')
+  await field('Strength day').selectOption('Thu')
+  await click('Approve change')
+  await click('Progress')
+  await text('Review history')
+  assert.deepEqual((await me()).profile.strengthDays, ['Thu'])
+  assert.equal((await me()).profile.target, 70)
+})

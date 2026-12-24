@@ -1,0 +1,649 @@
+.mi-shell select {
+  appearance: none !important;
+  padding-right: 40px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23929292' stroke-width='1.6'%3E%3Cpath d='m3 6 5 5 5-5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 14px center !important;
+  background-size: 16px !important;
+}
+.sheet-dialog {
+  margin: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--thin);
+  border-radius: 16px;
+  width: min(510px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.sheet-dialog::backdrop {
+  background: #000a;
+  backdrop-filter: blur(5px);
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.sheet-dialog.expanded {
+  width: min(860px, 94vw);
+}
+.sheet-body {
+  padding: clamp(18px, 3vw, 32px);
+}
+.sheet-body > header {
+  margin-bottom: 20px;
+}
+.mi-shell button.close-x {
+  width: 38px;
+  height: 38px;
+  font-size: 24px;
+  line-height: 1;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--ink);
+}
+.mi-shell .sheet-body .import-screen {
+  padding: 0;
+  max-width: 100%;
+}
+.sheet-body .review {
+  max-height: 43dvh;
+}
+.actions,
+.health-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.health-bar {
+  border-top: var(--thin);
+  justify-content: space-between;
+  padding: 22px 0;
+}
+.mi-shell button.outline {
+  border: 1px solid var(--fine);
+  border-radius: 7px;
+  padding: 0 16px;
+  min-height: 44px;
+  font-weight: 500;
+}
+.mi-shell button.outline:hover:not(:disabled),
+.mi-shell .reading:hover {
+  background: var(--panel);
+  border-color: var(--soft);
+}
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(235px, 100%), 1fr));
+  gap: 14px;
+}
+.mi-shell .reading {
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-start;
+  flex-direction: column;
+  gap: 9px;
+  border: var(--thin);
+  border-radius: 12px;
+  min-width: 0;
+  padding: 22px;
+  text-align: left;
+}
+.mi-shell .reading .mi-line {
+  font-size: 16px;
+  font-weight: 540;
+}
+.mi-shell .reading .mi-n {
+  font-size: clamp(25px, 3.2cqw, 39px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  margin: 12px 0 4px;
+}
+.reading small,
+.reading > span:nth-child(3) {
+  color: var(--dim);
+  font-size: 13px;
+}
+.mi-shell .reading .mi-n small {
+  font-size: 14px;
+}
+.faq-home {
+  max-width: 760px;
+  margin: auto;
+  padding: 8px 0 50px;
+}
+.mi-shell .faq-home input {
+  margin-bottom: 20px;
+}
+.mi-shell details {
+  border-bottom: var(--thin);
+  padding: 16px 0;
+}
+.mi-shell summary {
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 510;
+  letter-spacing: -0.03em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+}
+.mi-shell summary::-webkit-details-marker {
+  display: none;
+}
+.mi-shell summary::after {
+  content: '+';
+  color: var(--dim);
+  font: 18px var(--mono);
+}
+.mi-shell details[open] > summary::after {
+  content: '−';
+}
+.mi-shell details p,
+.mi-shell .sheet-dialog p {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--dim);
+  letter-spacing: -0.012em;
+  margin: 12px 0;
+}
+.mi-shell .reading:focus-visible,
+.mi-shell button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+@container (max-width:661px) {
+  .health-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .mi-shell .reading {
+    padding: 14px;
+    gap: 6px;
+  }
+  .mi-shell .reading .mi-line {
+    font-size: 14px;
+  }
+  .mi-shell .reading .mi-n small {
+    display: block;
+    font-size: 12px;
+    min-height: 14px;
+  }
+  .reading small,
+  .reading > span:nth-child(3) {
+    font-size: 11px;
+  }
+  .health-bar > .mi-tint {
+    display: none;
+  }
+  .health-bar .actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .health-bar .actions button {
+    padding: 0 6px;
+  }
+  .mi-shell .sheet-dialog .pair {
+    grid-template-columns: 1fr;
+  }
+  .mi-shell .sheet-dialog .record {
+    grid-template-columns: 18px 32px 1fr 1fr;
+  }
+}
+
+.mi-shell .extras .stack {
+  margin: 17px 0 4px;
+  gap: 17px;
+}
+.mi-shell .extras details:first-child {
+  border-top: var(--thin);
+}
+.mi-shell .choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 32px;
+}
+.mi-shell .extras > .choice {
+  margin-top: 18px;
+}
+.mi-shell :is(.extras, .sheet-body) small,
+.fast-row small {
+  display: block;
+  line-height: 1.5;
+  font-size: 13px;
+  color: var(--dim);
+}
+.mi-shell .counter-label {
+  font-size: 15px;
+  min-height: 44px;
+  letter-spacing: -0.03em;
+}
+.mi-shell .counter-label span {
+  color: var(--dim);
+  font-size: 13px;
+}
+.mi-shell .small-action,
+.mi-shell .setup-link,
+.mi-shell .meal-button {
+  font-size: 13px;
+  color: var(--dim);
+  min-height: 38px;
+}
+.mi-shell .meal-button {
+  max-width: 57%;
+  text-align: right;
+  line-height: 1.3;
+  justify-content: flex-end;
+}
+.mi-shell .meal-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mi-shell .setup-link {
+  margin-top: 12px;
+  text-align: left;
+}
+.mi-shell .tool-button,
+.stepper button:not(.link) {
+  min-height: 36px;
+  min-width: 36px;
+  font-size: 13px;
+  border: var(--thin);
+  border-radius: 8px;
+  padding: 0 10px;
+}
+.mi-shell .tool-button:hover:not(:disabled),
+.stepper button:hover:not(:disabled) {
+  background: var(--panel);
+}
+.mi-shell .tool-button[aria-pressed='true'],
+.mi-shell .tool-button[aria-pressed='true']:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.mi-shell .stepper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mi-shell .stepper button:not(.link) {
+  font-size: 19px;
+  border-radius: 50%;
+}
+.mi-shell .stepper output {
+  font: 15px var(--mono);
+  min-width: 36px;
+  text-align: center;
+}
+.mi-shell .timer-face {
+  text-align: center;
+  margin: 35px 0;
+}
+.timer-face [role='timer'] {
+  font: 500 clamp(53px, 13vw, 88px) var(--mono);
+  letter-spacing: -0.08em;
+  margin: 12px 0;
+}
+.timer-face > span {
+  color: var(--dim);
+}
+.mi-shell .practices {
+  margin: 24px 0 8px;
+  padding-top: 24px;
+  border-top: var(--thin);
+}
+.prayer-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin: 16px 0 8px;
+}
+.mi-shell .prayer-row button {
+  padding: 0 1px;
+  min-width: 0;
+  font-size: clamp(11px, 1.55cqw, 14px);
+  min-height: 42px;
+}
+.mi-shell .fast-row {
+  padding: 10px 0;
+  font-size: 15px;
+}
+.mi-shell .fast-row select,
+.mi-shell .report input[type='date'] {
+  width: 155px;
+  margin: 0;
+  height: 41px;
+}
+.mi-shell .recipe h3 {
+  margin: 10px 0 18px;
+  font-size: 25px;
+  font-weight: 540;
+}
+.recipe ul,
+.recipe ol {
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+  padding-left: 18px;
+  list-style: disc;
+  margin: 16px 0;
+}
+.recipe ol {
+  list-style: decimal;
+  gap: 10px;
+  border-top: var(--thin);
+  padding-top: 16px;
+}
+.mi-shell .suggestion {
+  border-top: var(--thin);
+  padding: 12px 0 18px;
+  margin-top: 20px;
+}
+.mi-shell .suggestion b {
+  font-size: 16px;
+  font-weight: 540;
+}
+.mi-shell .suggestion > p {
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--dim);
+  letter-spacing: -0.015em;
+  margin: 4px 0 12px;
+}
+.mi-shell .suggestion .actions button {
+  min-height: 32px;
+  font-size: 13px;
+}
+.mi-shell .report {
+  border-top: var(--thin);
+  margin: 36px 0 22px;
+  padding-top: 24px;
+}
+.mi-shell .report > .mi-line {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mi-shell .report .actions {
+  gap: 5px;
+}
+.report .bars {
+  display: flex;
+  margin: 24px 0 0;
+  gap: 2px;
+}
+.report .bars button {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 110px;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: var(--dim);
+  font: 12px var(--mono);
+}
+.report .bars button:hover {
+  background: var(--panel);
+}
+.bars i {
+  width: 70%;
+  max-width: 36px;
+  display: block;
+  background: var(--ink);
+  border-radius: 3px;
+}
+.bars button:has(i:only-child) {
+  border-bottom: 1px solid var(--fine);
+}
+@container (max-width:820px) {
+  .mi-shell .mi-list .mi-titleblock h2 {
+    font-size: 18px;
+  }
+  .mi-shell .mi-list .mi-titleblock .actions {
+    gap: 7px;
+  }
+  .mi-shell .counter-label {
+    font-size: 14px;
+  }
+  .mi-shell .meal-button {
+    max-width: 53%;
+    font-size: 12px;
+  }
+  .mi-shell .prayer-row {
+    gap: 4px;
+  }
+  .mi-shell .report .bars button {
+    font-size: 10px;
+    letter-spacing: -0.04em;
+  }
+  .mi-shell .report .bars button span:last-child {
+    white-space: nowrap;
+  }
+}
+.mi-shell .reading .mi-line {
+  gap: 5px;
+  width: 100%;
+}
+.mi-shell .reading .mi-line span:first-child {
+  overflow-wrap: anywhere;
+}
+.mi-shell .practices .fast-row select {
+  width: min(155px, 52%);
+  margin: 0;
+  height: 42px;
+}
+.mi-shell .fast-row span {
+  white-space: nowrap;
+}
+.mi-shell .meal-summary {
+  display: grid;
+  gap: 7px;
+  padding: 14px 16px;
+  border: var(--thin);
+  border-radius: 9px;
+}
+.mi-shell .meal-summary b {
+  font-weight: 550;
+  margin-bottom: 3px;
+}
+.mi-shell .zikr-pad {
+  width: 156px;
+  height: 156px;
+  touch-action: manipulation;
+  flex-direction: column;
+  border: var(--thin);
+  border-radius: 50%;
+  margin: 0 auto;
+  background: var(--panel);
+}
+.mi-shell .zikr-pad span {
+  font: 32px var(--mono);
+}
+.mi-shell .zikr-pad:active {
+  background: var(--ink);
+  color: var(--paper);
+}
+.mi-shell .faq-home > label {
+  display: block;
+}
+.mi-shell .faq-home > button {
+  margin-bottom: 12px;
+}
+@container (min-width:662px) {
+  .mi-content {
+    grid-template-rows: auto 1fr;
+  }
+  .mi-content.routine-only {
+    grid-template-areas: 'list medal';
+    grid-template-rows: auto;
+  }
+  .mi-content.routine-only .mi-link {
+    border-top: 0;
+    padding-top: 0;
+  }
+}
+@container (max-width:661px) {
+  .mi-shell .mi-content.routine-only {
+    grid-template-areas: 'list' 'medal';
+    grid-template-rows: auto auto;
+  }
+  .mi-shell .mi-award {
+    padding-top: 6px;
+  }
+}
+.history-strip {
+  margin: 12px 0 6px;
+  border: var(--thin);
+  border-radius: 10px;
+  padding: 14px;
+}
+.history-strip .mi-line {
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+}
+.history-strip svg {
+  margin: 14px 0;
+}
+.mi-shell .training .mi-line,
+.mi-shell .medication .mi-line,
+.mi-shell .device .mi-datarow {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.mi-shell .medication h2,
+.mi-shell .training h2 {
+  margin: 0;
+}
+.mi-shell .practices.medication {
+  margin-top: 16px;
+  padding-top: 18px;
+}
+.mi-shell .dose-row {
+  overflow-wrap: anywhere;
+}
+.mi-shell .dose-row > span:last-child {
+  text-align: right;
+}
+.mi-shell .dose-row small {
+  margin-top: 4px;
+}
+.mi-shell .medication input[type='date'] {
+  width: 153px;
+  height: 40px;
+  margin-top: 0;
+}
+.mi-shell .training .two-weeks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.mi-shell .training .two-weeks > div {
+  padding: 16px;
+  border: var(--thin);
+  border-radius: 10px;
+}
+.mi-shell .two-weeks small {
+  display: block;
+  color: var(--dim);
+  margin-top: 12px;
+}
+.mi-shell .device h2 {
+  font-size: 20px;
+}
+.mi-shell .device .mi-note {
+  margin: 8px 0 12px;
+}
+.mi-shell .device .mi-datarow {
+  padding: 12px 0;
+}
+.mi-shell .device .outline {
+  font-size: 13px;
+  padding: 0 12px;
+}
+.mi-shell .schedules + .extras details:first-child {
+  border-top: 0;
+}
+.mi-shell .schedules .schedule {
+  gap: 14px;
+  border: var(--thin);
+  padding: 16px;
+  border-radius: 9px;
+  margin: 18px 0;
+  min-width: 0;
+}
+.mi-shell .schedules details > button {
+  margin-top: 16px;
+}
+.mi-shell .review-box,
+.mi-shell .plan-summary {
+  border: var(--thin);
+  border-radius: 10px;
+  padding: 16px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.mi-shell .review-box small:not(:first-child) {
+  margin-top: 10px;
+}
+.mi-shell .plan-summary {
+  display: grid;
+  gap: 13px;
+  margin-bottom: 20px;
+  white-space: pre-line;
+}
+.mi-shell .plan-summary span {
+  display: block;
+}
+.mi-shell .sync-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4cqw;
+  gap: 8px;
+  background: var(--panel);
+}
+.mi-shell .schedules input {
+  min-width: 0;
+}
+.mi-shell :is(.schedules, .sheet-dialog) label {
+  min-width: 0;
+}
+@container (max-width:490px) {
+  .mi-shell .training .two-weeks {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .mi-shell .device .outline {
+    padding: 0 8px;
+    font-size: 12px;
+  }
+  .mi-shell .schedules .schedule {
+    padding: 12px;
+  }
+  .mi-shell .schedules .walk-days label {
+    font-size: 11px;
+  }
+}
+.sheet-body:has(.plan-summary) {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(90dvh - 2px);
+}
+.mi-shell .sheet-body .plan-summary {
+  overflow-y: auto;
+  min-height: 90px;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.mi-shell .sheet-body .plan-summary + p {
+  margin-top: 0;
+}
