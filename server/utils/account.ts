@@ -56,7 +56,11 @@ export async function beginSession(event: H3Event, id: string) {
     sql: 'INSERT INTO miracker_sessions VALUES(?,?,?)',
     args: [hashValue(token), id, Date.now() + maxAge * 1000],
   })
-  setCookie(event, tokenName, token, { ...cookieOptions, maxAge })
+  setCookie(event, tokenName, token, {
+    ...cookieOptions,
+    secure: cookieOptions.secure || getRequestHost(event) === 'miracker.test',
+    maxAge,
+  })
   return { ok: true }
 }
 export async function throttle(event: H3Event, subject?: string) {

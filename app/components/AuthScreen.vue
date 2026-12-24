@@ -1,6 +1,7 @@
 <script setup lang="ts">
 const emit = defineEmits<{ signedIn: [] }>()
 const dev = import.meta.dev
+const valet = dev && import.meta.client && location.origin === 'https://miracker.test'
 const clientId = useRuntimeConfig().public.googleClientId
 const signup = ref(true)
 const email = ref('')
@@ -89,11 +90,12 @@ function changeMode() {
     </aside>
     <form class="access-form stack" @submit.prevent="authenticate()">
       <h1>{{ signup ? 'Create account' : 'Welcome back' }}</h1>
-      <div v-if="clientId">
+      <ValetSignIn v-if="valet" @signed-in="emit('signedIn')" />
+      <div v-else-if="clientId">
         <div ref="googleBox" class="google" />
         <button v-if="failed" type="button" class="link" @click="prepare">Retry Google sign-in</button>
       </div>
-      <div v-if="clientId" class="divider mi-tint">or use email</div>
+      <div v-if="valet || clientId" class="divider mi-tint">or use email</div>
       <label
         >Email address<input
           v-model.trim="email"

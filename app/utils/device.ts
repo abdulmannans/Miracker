@@ -4,8 +4,15 @@ import { rawSend } from './api'
 export const deviceMode = ref<'off' | 'open' | 'push'>('off')
 export const deviceWarning = ref('')
 export function supported() {
-  return window.isSecureContext && 'Notification' in window && 'serviceWorker' in navigator
+  return (
+    window.isSecureContext &&
+    typeof window.Notification?.requestPermission === 'function' &&
+    'serviceWorker' in navigator
+  )
 }
+export const promptKey = (owner: string) => 'miracker:notification-prompt:' + owner
+export const blockedHelp =
+  'Open site settings beside the address bar, allow notifications for this site, then try again.'
 export async function service() {
   if (!('serviceWorker' in navigator)) throw new Error('Service workers are unavailable on this browser.')
   await navigator.serviceWorker.register('/miracker-sw.js', { scope: '/' })
@@ -13,12 +20,12 @@ export async function service() {
 }
 const flag = (owner: string) => 'miracker:notify:' + owner
 export async function connectDevice(owner: string) {
+  deviceWarning.value = ''
   if (!supported() || Notification.permission !== 'granted' || !localStorage.getItem(flag(owner))) {
     deviceMode.value = 'off'
     return
   }
   deviceMode.value = 'open'
-  deviceWarning.value = ''
   try {
     const reg = await service()
     const sub = await reg.pushManager?.getSubscription()
@@ -40,9 +47,13 @@ export async function connectDevice(owner: string) {
 export async function enableDevice(owner: string) {
   deviceWarning.value = ''
   if (!supported()) return
-  if ((await Notification.requestPermission()) !== 'granted') {
+  // Keep the native request in the button's click handler, before any network calls.
+  const permission =
+    Notification.permission === 'default' ? await Notification.requestPermission() : Notification.permission
+  if (permission !== 'granted') {
     deviceMode.value = 'off'
-    deviceWarning.value = 'Permission is off. Allow notifications in browser site settings first.'
+    deviceWarning.value =
+      permission === 'denied' ? blockedHelp : 'Permission left undecided. Notifications are still off.'
     return
   }
   const reg = await service()
@@ -62,7 +73,10 @@ export async function enableDevice(owner: string) {
   }
 }
 export async function disableDevice(owner: string, logout = false) {
-  if (!logout) await rawSend('/api/push/device', { action: 'disable' }, owner)
+  if (!logout) {
+    await rawSend('/api/push/device', { action: 'disable' }, owner)
+    localStorage.setItem(promptKey(owner), 'hidden')
+  }
   localStorage.removeItem(flag(owner))
   deviceMode.value = 'off'
   deviceWarning.value = ''

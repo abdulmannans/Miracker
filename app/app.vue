@@ -14,6 +14,12 @@ import { checkDevice, connectDevice, deviceMode, disableDevice } from '~/utils/d
 import type { Account } from '#shared/health'
 
 const user = shallowRef<Account | null>(null)
+const valetPopup =
+  import.meta.dev &&
+  import.meta.client &&
+  location.origin === 'http://localhost:3000' &&
+  location.hash === '#valet' &&
+  !!window.opener
 const section = ref('')
 function configure(part: string) {
   section.value = part
@@ -24,7 +30,9 @@ const light = ref(false)
 const notice = ref('')
 const loading = ref(true)
 const setup = computed(() => !user.value?.profile || page.value === 'Settings')
-const dashboard = computed(() => !!user.value?.profile && !setup.value && page.value !== 'First import')
+const dashboard = computed(
+  () => !valetPopup && !!user.value?.profile && !setup.value && page.value !== 'First import',
+)
 useHead(() => ({
   title:
     (user.value
@@ -169,6 +177,7 @@ watch(light, (v) => localStorage.setItem('miracker-mode', v ? 'light' : 'dark'))
     </div>
     <main v-if="loading" class="narrow mi-tint" role="status">Opening Miracker…</main>
     <AuthScreen v-else-if="!user" @signed-in="refresh('Today')" />
+    <ValetSignIn v-else-if="valetPopup" :user="user" />
     <CsvImport
       v-else-if="page === 'First import'"
       :user="user"

@@ -59,6 +59,10 @@ test('Chrome mobile · review, medication, reminders, offline reload, reconnect,
   await click(/Skip for now/)
   await text('Daily routine')
   assert.equal((await me()).profile.alerts.items.length, 1)
+  await click('Not now')
+  await page.reload()
+  await text('Daily routine')
+  assert.equal(await page.getByRole('complementary', { name: 'Routine notifications' }).count(), 0)
   await click('Customize')
   // An isolated context exercises permission and device fallback, with no real push or OS notifications.
   await context.grantPermissions(['notifications'], { origin: api.origin })
@@ -136,6 +140,45 @@ test('Chrome mobile · review, medication, reminders, offline reload, reconnect,
   await button('Create account').waitFor()
   assert.equal(await page.evaluate(() => localStorage.getItem('miracker:trusted')), null)
 })
+test('Today asks on click, explains blocked permission and leaves the schedule unchanged', async (t) => {
+  const { api, context, page, click, text } = await fixture(t)
+  const { cookie } = await api('auth/email', {
+    action: 'signup',
+    email: 'reminder@example.test',
+    password: 'Example-temporary.342',
+  })
+  await context.addCookies([{ name: 'miracker_session', value: cookie.split('=')[1], url: api.origin }])
+  await api('profile', { zone: 'UTC', goal: 'Move more', tracks: ['Morning walk'], target: 70 }, cookie)
+  const before = (await api('me', undefined, cookie)).data.profile
+  await page.addInitScript(() => {
+    window.testPermission = 'default'
+    window.testRequests = []
+    Object.defineProperty(Notification, 'permission', { get: () => window.testPermission })
+    Notification.requestPermission = async () => {
+      window.testRequests.push(navigator.userActivation.isActive)
+      window.testPermission = 'denied'
+      return window.testPermission
+    }
+    Object.defineProperty(ServiceWorkerRegistration.prototype, 'pushManager', { get: () => undefined })
+  })
+  await page.goto(api.origin)
+  await text('Get routine reminders on this device?')
+  assert.deepEqual(await page.evaluate(() => window.testRequests), [])
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await click('Enable notifications')
+  await text('Notifications are blocked')
+  await click('Check permission')
+  assert.deepEqual(await page.evaluate(() => window.testRequests), [true])
+  await page.evaluate(() => {
+    window.testPermission = 'granted'
+    window.dispatchEvent(new Event('focus'))
+  })
+  await click('Enable notifications')
+  await text('Reminders work while Miracker is open')
+  await click('Reminder schedule')
+  await text('Reminder schedule · 0')
+  assert.deepEqual((await api('me', undefined, cookie)).data.profile, before)
+})
 test('Chrome desktop · two consistent weeks unlock approval without auto-changing the schedule', async (t) => {
   const { api, context, page, click, text, field } = await fixture(t)
   const { cookie } = await api('auth/email', {
@@ -180,4 +223,51 @@ test('Chrome desktop · two consistent weeks unlock approval without auto-changi
   await text('Review history')
   assert.deepEqual((await me()).profile.strengthDays, ['Thu'])
   assert.equal((await me()).profile.target, 70)
+})
+
+test('Chrome delivers a simulated push to Miracker after the app tab closes', async (t) => {
+  const { api, context, page } = await fixture(t)
+  await context.grantPermissions(['notifications'], { origin: api.origin })
+  // Keep DevTools attached to about:blank, outside the Miracker service worker's scope.
+  const observer = await context.newPage()
+  const cdp = await context.newCDPSession(observer)
+  const scope = api.origin + '/'
+  let registrationId
+  cdp.on('ServiceWorker.workerRegistrationUpdated', ({ registrations }) => {
+    registrationId = registrations.find((r) => r.scopeURL === scope)?.registrationId ?? registrationId
+  })
+  await cdp.send('ServiceWorker.enable')
+  await page.goto(scope + 'mark.svg')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/miracker-sw.js', { scope: '/' })
+    await navigator.serviceWorker.ready
+  })
+  const worker = context.serviceWorkers().find((w) => w.url() === scope + 'miracker-sw.js')
+  assert.ok(worker)
+  // Capture the call in this disposable profile, without sending any system alert.
+  await worker.evaluate(() => {
+    self.registration.showNotification = async (title, options) => {
+      const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      self.testNotification = { title, body: options.body, tag: options.tag, tabs: clients.length }
+    }
+  })
+  await page.close()
+  assert.equal(context.pages().length, 1)
+  assert.equal(observer.url(), 'about:blank')
+  assert.ok(registrationId)
+  await cdp.send('ServiceWorker.deliverPushMessage', {
+    origin: api.origin,
+    registrationId,
+    data: JSON.stringify({ stamp: 'test' }),
+  })
+  const result = await worker.evaluate(async () => {
+    for (let i = 0; i < 60 && !self.testNotification; i++) await new Promise((r) => setTimeout(r, 50))
+    return self.testNotification
+  })
+  assert.deepEqual(result, {
+    title: 'Miracker',
+    body: 'Open your daily routine to check in.',
+    tag: 'miracker-test',
+    tabs: 0,
+  })
 })

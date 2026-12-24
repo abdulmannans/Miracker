@@ -18,7 +18,7 @@ const guide = [
   [
     'notifications',
     'Notifications and quiet hours',
-    'Set times and weekdays under Customize, approve the schedule, then enable this browser under This device. Reminders skip completed items, rest days and quiet hours. Push depends on a running server, permission and connectivity. If background delivery is unavailable, keep the tab open. Test notifications check local permission.',
+    'Choose Enable notifications on Today or under Customize → This device. Allow access in the browser prompt. If Chrome shows a bell in the address bar, select it to respond. Choose times and weekdays separately under Customize and approve your schedule. Reminders skip completed items, rest days and quiet hours. Background delivery needs a running server, permission and connectivity. The test button checks local permission.',
   ],
   [
     'offline',

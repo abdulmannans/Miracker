@@ -9,6 +9,7 @@ export default defineNuxtConfig({
   vite: {
     plugins: [tailwindcss()],
     server: {
+      allowedHosts: ['miracker.test'],
       fs: {
         deny: [
           '.env',

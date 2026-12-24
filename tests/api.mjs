@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { readFile } from 'node:fs/promises'
+import { request } from 'node:http'
 import { start } from './support.mjs'
 import { dayIn, entry, parseCSV } from '../shared/health.ts'
 
@@ -78,6 +79,63 @@ test('Google requires a fresh challenge cookie, and a failed attempt consumes it
   // A failed verification must invalidate the nonce before a retry.
   await api('auth/google', token, challenge.cookie, 401)
   await api('auth/google', token, challenge.cookie, 400)
+})
+
+test('Valet approval is local, single use, and unavailable in production', async (t) => {
+  const api = await start(t)
+  const local = 'http://localhost:3000'
+  const valet = 'https://miracker.test'
+  // Send requests only to the disposable server, with the headers Valet would preserve.
+  function send(origin, body, cookie = '') {
+    return new Promise((resolve, reject) => {
+      const data = JSON.stringify(body)
+      const headers = {
+        host: new URL(origin).host,
+        origin,
+        cookie,
+        'x-miracker': '1',
+        'content-type': 'application/json',
+        'content-length': Buffer.byteLength(data),
+      }
+      const req = request(api.origin + '/api/auth/valet', { method: 'POST', headers }, (res) => {
+        let json = ''
+        res.setEncoding('utf8')
+        res.on('data', (chunk) => (json += chunk))
+        res.on('end', () =>
+          resolve({ status: res.statusCode, cookie: res.headers['set-cookie']?.at(-1), json }),
+        )
+      })
+      req.on('error', reject)
+      req.end(data)
+    })
+  }
+  const approve = { action: 'approve' }
+  if (process.env.MIRACKER_TEST_DEV !== '1') {
+    assert.equal((await send(local, approve)).status, 404)
+    return
+  }
+  assert.equal((await send(local, approve)).status, 401)
+  const email = 'valet@example.test'
+  const { cookie } = await api('auth/email', { email, action: 'signup', password: 'Test.temporary.2026' })
+  assert.equal((await send(valet, approve, cookie)).status, 403)
+  const issue = async () => {
+    const response = await send(local, approve, cookie)
+    assert.equal(response.status, 200)
+    return { action: 'redeem', code: JSON.parse(response.json).code }
+  }
+  const grant = await issue()
+  assert.equal((await send(local, grant)).status, 403)
+  const result = await send(valet, grant)
+  assert.equal(result.status, 200)
+  assert.match(result.cookie, /Secure/i)
+  assert.match(result.cookie, /HttpOnly/i)
+  const otherCookie = result.cookie.split(';')[0]
+  assert.notEqual(cookie, otherCookie)
+  assert.equal((await api('me', undefined, otherCookie)).data.email, email)
+  assert.equal((await send(valet, grant)).status, 400)
+  const stale = await issue()
+  await api('auth/logout', {}, cookie)
+  assert.equal((await send(valet, stale)).status, 400)
 })
 
 test('customized routine, opt-in logs, corrections and account isolation', async (t) => {

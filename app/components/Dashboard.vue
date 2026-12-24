@@ -134,6 +134,11 @@ watch(today, () => {
         </span>
       </button>
     </div>
+    <NotificationPrompt
+      v-if="page === 'Today' && user.scope"
+      :scope="user.scope"
+      @schedule="emit('configure', 'alerts')"
+    />
     <div v-if="page === 'Today'" class="mi-content" :class="{ 'routine-only': !walking }">
       <section class="mi-list" :key="today">
         <div class="mi-titleblock mi-line">

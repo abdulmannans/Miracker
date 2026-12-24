@@ -19,6 +19,12 @@ Open [localhost:3000](http://localhost:3000). With no provider settings, email s
 4. Check an activity to earn 10 XP. Checking it again reverses the entry. A partial hydration log counts toward a streak. An imported or manually logged walking total takes precedence over checklist minutes for that day.
 5. Open Health to log readings, inspect the history or import another file. Progress shows the current level, streak and milestone.
 
+### Local HTTPS with Valet
+
+With [Laravel Valet](https://laravel.com/docs/12.x/valet#proxying-services) configured for `.test`, run `valet proxy miracker http://127.0.0.1:3000 --secure` once. Keep Nuxt running on port 3000 and open [miracker.test](https://miracker.test). The proxy serves the Nuxt app without exposing the project folder. To remove the proxy, run `valet unproxy miracker`.
+
+For Google sign-in, keep `http://localhost:3000` as the authorized local Google origin. On the Valet site choose **Continue via localhost**, sign in if needed and confirm the account in the window. The development server issues a single-use approval valid for 30 seconds. Each site gets its own session and notification permission. This sign-in option is disabled in production.
+
 ## Daily tools
 
 Use **Today → Customize** to revisit onboarding. Meals, body measurements and practice tracking are optional. Files imported into Health never silently change your settings.
@@ -47,7 +53,7 @@ Add the schedule from a prescription, one slot per time, with weekdays, first da
 ## Notifications
 
 1. Under **Customize**, choose the activities, local times, weekdays and quiet hours. A medication slot can create a matching reminder. Review and approve your edits.
-2. Under **This device**, enable notifications on a secure origin or localhost. Test delivery locally. Re-enable on each browser after signing back in. The device shows whether background delivery or open-tab delivery is available. All reminders use generic text. Completed checks, logged doses, unscheduled days and quiet hours are skipped.
+2. Choose **Enable notifications** on **Today**, then allow access in your browser. **Not now** hides the prompt for this account on this browser. You can enable or test notifications later under **Customize → This device**. If Chrome shows a bell beside the address, [use it to respond](https://support.google.com/chrome/answer/3220216). Permission leaves the schedule unchanged. The device shows whether background delivery or open-tab delivery is available. All reminders use generic text. Completed checks, logged doses, unscheduled days and quiet hours are skipped.
 3. Leave the server running for background delivery. The local development server generates a VAPID key pair in the ignored data directory on first enrollment. Hosted servers need a stable pair from `npx web-push generate-vapid-keys`. Set `NUXT_VAPID_PUBLIC`, `NUXT_VAPID_PRIVATE` and a contact URL or mailto URI in `NUXT_VAPID_SUBJECT` privately. Do not commit these values.
 4. The Node server checks the schedule every minute. On Netlify, the scheduled function uses the deployed URL and requires the same `NUXT_REMINDER_SECRET` of at least 32 random characters in the function and server environments. Use `MIRACKER_EXTERNAL_SCHEDULER=1` to turn off the Node timer when using another scheduler. A scheduled HTTP request must use POST, a matching Origin, JSON body, the x-miracker header set to 1 and bearer authentication on /api/push/dispatch.
 
