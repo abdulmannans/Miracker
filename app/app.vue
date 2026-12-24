@@ -14,12 +14,16 @@ import { checkDevice, connectDevice, deviceMode, disableDevice } from '~/utils/d
 import type { Account } from '#shared/health'
 
 const user = shallowRef<Account | null>(null)
-const valetPopup =
-  import.meta.dev &&
-  import.meta.client &&
-  location.origin === 'http://localhost:3000' &&
-  location.hash === '#valet' &&
-  !!window.opener
+const path = useRequestURL().pathname.replace(/\/+$/, '') || '/'
+const info = path === '/privacy' || path === '/terms' || path === '/support' ? path : ''
+const titles = { '/privacy': 'Privacy policy', '/terms': 'Terms of service', '/support': 'Contact support' }
+const mode = ref<'login' | 'signup' | ''>('')
+function readHash() {
+  mode.value = location.hash === '#signup' ? 'signup' : location.hash === '#login' ? 'login' : ''
+  if (mode.value) window.scrollTo(0, 0)
+}
+const valetPopup = ref(false)
+const publicPage = computed(() => !user.value && !mode.value && !valetPopup.value)
 const section = ref('')
 function configure(part: string) {
   section.value = part
@@ -28,18 +32,34 @@ function configure(part: string) {
 const page = ref('Today')
 const light = ref(false)
 const notice = ref('')
-const loading = ref(true)
+const loading = ref(false)
 const setup = computed(() => !user.value?.profile || page.value === 'Settings')
 const dashboard = computed(
-  () => !valetPopup && !!user.value?.profile && !setup.value && page.value !== 'First import',
+  () => !valetPopup.value && !!user.value?.profile && !setup.value && page.value !== 'First import',
 )
 useHead(() => ({
-  title:
-    (user.value
-      ? (!user.value.profile && page.value !== 'First import' ? 'Setup' : page.value) + ' · '
-      : '') + 'Miracker',
+  title: info
+    ? titles[info] + ' · Miracker'
+    : mode.value && !user.value
+      ? (mode.value === 'signup' ? 'Create account' : 'Sign in') + ' · Miracker'
+      : (user.value
+          ? (!user.value.profile && page.value !== 'First import' ? 'Setup' : page.value) + ' · '
+          : '') + 'Miracker',
   htmlAttrs: { 'data-invert': String(light.value) },
-  meta: [{ name: 'theme-color', content: light.value ? '#fbfbf9' : '#080808' }],
+  meta: [
+    { name: 'theme-color', content: light.value ? '#fbfbf9' : '#080808' },
+    {
+      name: 'description',
+      content: info
+        ? titles[info] + ' for Miracker, a personal health and routine tracker.'
+        : 'Make a daily checklist, time your walks and follow your health readings over time with Miracker.',
+    },
+    {
+      property: 'og:title',
+      content: info ? titles[info] + ' · Miracker' : 'Miracker · Your week, in motion.',
+    },
+    { property: 'og:image', content: 'https://miracker.vercel.app/miracker.png' },
+  ],
 }))
 
 async function refresh(next?: string) {
@@ -50,10 +70,15 @@ async function refresh(next?: string) {
     const loaded = await loadAccount()
     if (previous && loaded.scope !== previous) page.value = 'Today'
     user.value = loaded
+    if (mode.value) {
+      history.replaceState(history.state, '', '/')
+      mode.value = ''
+    }
     if (previous !== loaded.scope || (wasOffline && !offline.value)) {
       deviceMode.value = 'off'
       if (loaded.scope) void connectDevice(loaded.scope)
     }
+    localStorage.setItem('miracker:returning', '1')
     if (next) page.value = next
   } catch (e) {
     if (httpCode(e) === 401) reset()
@@ -63,6 +88,7 @@ async function refresh(next?: string) {
   }
 }
 function reset() {
+  localStorage.removeItem('miracker:returning')
   forgetActive()
   deviceMode.value = 'off'
   section.value = ''
@@ -103,6 +129,16 @@ function openToday(e: MessageEvent) {
   if (e.data?.type === 'today' && dashboard.value) page.value = 'Today'
 }
 onMounted(() => {
+  light.value = localStorage.getItem('miracker-mode') === 'light'
+  if (info) return
+  valetPopup.value =
+    import.meta.dev &&
+    location.origin === 'http://localhost:3000' &&
+    location.hash === '#valet' &&
+    !!window.opener
+  readHash()
+  window.addEventListener('hashchange', readHash)
+  loading.value = !!localStorage.getItem('miracker:returning') || !!localStorage.getItem('miracker:trusted')
   window.addEventListener('online', reconnect)
   window.addEventListener('offline', disconnect)
   window.addEventListener('storage', onStorage)
@@ -111,11 +147,11 @@ onMounted(() => {
     if (user.value) void checkDevice(user.value)
     if (navigator.onLine && offline.value && !conflict.value) reconnect()
   }, 20000)
-  light.value = localStorage.getItem('miracker-mode') === 'light'
   window.addEventListener('session-ended', reset)
   refresh()
 })
 onUnmounted(() => {
+  window.removeEventListener('hashchange', readHash)
   clearInterval(timer)
   window.removeEventListener('session-ended', reset)
   window.removeEventListener('online', reconnect)
@@ -129,14 +165,16 @@ watch(light, (v) => localStorage.setItem('miracker-mode', v ? 'light' : 'dark'))
 <template>
   <div class="mi-shell" :data-invert="light">
     <header class="mi-top">
-      <div class="mi-brand">
+      <a class="mi-brand" href="/" aria-label="Miracker home">
         <svg aria-hidden="true" class="mi-symbol" viewBox="0 0 36 24" fill="currentColor">
           <path d="M0 22 10 2h6L6 22zm10 0L20 2h6L16 22zm10 0L30 2h6L26 22z" />
         </svg>
         Miracker
-      </div>
+      </a>
       <AppNav v-if="dashboard" v-model="page" />
       <div class="mi-command">
+        <a v-if="publicPage && !loading" class="public-login" href="/#login">Sign in</a>
+        <a v-else-if="!user && !valetPopup && !loading" class="public-login" href="/">Home</a>
         <button
           title="Invert black and white"
           aria-label="Invert black and white"
@@ -175,8 +213,16 @@ watch(light, (v) => localStorage.setItem('miracker-mode', v ? 'light' : 'dark'))
     <div v-if="notice" role="alert" class="feedback">
       {{ notice }} <button class="link" @click="refresh()">Retry</button>
     </div>
-    <main v-if="loading" class="narrow mi-tint" role="status">Opening Miracker…</main>
-    <AuthScreen v-else-if="!user" @signed-in="refresh('Today')" />
+    <PublicInfo v-if="info" :section="info" />
+    <main v-else-if="loading" class="narrow mi-tint" role="status">Opening Miracker…</main>
+    <LandingPage v-else-if="publicPage && !valetPopup" />
+    <AuthScreen
+      v-else-if="!user"
+      :key="mode"
+      :signup-first="mode === 'signup'"
+      :popup="valetPopup"
+      @signed-in="refresh('Today')"
+    />
     <ValetSignIn v-else-if="valetPopup" :user="user" />
     <CsvImport
       v-else-if="page === 'First import'"
@@ -201,5 +247,13 @@ watch(light, (v) => localStorage.setItem('miracker-mode', v ? 'light' : 'dark'))
       @configure="configure"
     />
     <div v-if="dashboard" class="mi-bottom"><AppNav v-model="page" /></div>
+    <footer v-if="!user && !loading && !valetPopup" class="public-footer">
+      <a class="footer-name" href="/">Miracker</a>
+      <nav aria-label="Information">
+        <a href="/privacy">Privacy policy</a>
+        <a href="/terms">Terms of service</a>
+        <a href="/support">Support</a>
+      </nav>
+    </footer>
   </div>
 </template>

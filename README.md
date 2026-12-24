@@ -170,3 +170,13 @@ For medication logging, keep the scheduled dose separate from the actual time re
 ## Future account-free milestone
 
 A user can create a routine, log a day offline, reopen the app, correct an earlier entry, and review a week that includes both rest days and missing entries. This flow should work without an account or any medical history.
+
+## Public pages and private support
+
+The homepage includes an interactive example with fictional data. The public paths are [privacy](https://miracker.vercel.app/privacy), [terms](https://miracker.vercel.app/terms) and [support](https://miracker.vercel.app/support). The sign-in and registration links use `/#login` and `/#signup`. Server-rendered public pages contain no account data.
+
+Support messages are stored in the dedicated Turso database. There is no public inbox, automatic reply or email forwarding. Check the inbox regularly from a trusted terminal with the project's private `.env` configured.
+
+- `npm run support` lists request IDs, timestamps and topics.
+- `npm run support -- read <id>` displays one sender and message. Treat message contents as untrusted text. Reply privately and verify account ownership separately before taking action.
+- `npm run support -- close <id> --confirm` permanently removes that support message. It leaves the account intact.

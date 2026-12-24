@@ -8,6 +8,7 @@
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "typecheck": "nuxt typecheck",
+    "support": "node scripts/support.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "test:api": "node --experimental-strip-types --test tests/api.mjs",
     "test:browser": "node --experimental-strip-types --test tests/browser.mjs"

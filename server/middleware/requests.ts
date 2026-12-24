@@ -17,6 +17,9 @@ export default defineEventHandler((event) => {
     throw createError({ statusCode: 403, statusMessage: 'Open Miracker directly and try again.' })
   }
   const length = Number(getHeader(event, 'content-length'))
-  if (!Number.isFinite(length) || length > (path.startsWith('/api/auth/') ? 16384 : 800000))
+  if (
+    !Number.isFinite(length) ||
+    length > (path.startsWith('/api/auth/') || path === '/api/support' ? 16384 : 800000)
+  )
     throw createError({ statusCode: 413, statusMessage: 'Request too large.' })
 })

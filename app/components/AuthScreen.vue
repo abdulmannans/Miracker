@@ -3,7 +3,8 @@ const emit = defineEmits<{ signedIn: [] }>()
 const dev = import.meta.dev
 const valet = dev && import.meta.client && location.origin === 'https://miracker.test'
 const clientId = useRuntimeConfig().public.googleClientId
-const signup = ref(true)
+const props = defineProps<{ signupFirst: boolean; popup: boolean }>()
+const signup = ref(props.signupFirst)
 const email = ref('')
 const password = ref('')
 const reveal = ref(false)
@@ -90,6 +91,10 @@ function changeMode() {
     </aside>
     <form class="access-form stack" @submit.prevent="authenticate()">
       <h1>{{ signup ? 'Create account' : 'Welcome back' }}</h1>
+      <small class="mi-tint" v-if="signup"
+        >By creating an account you agree to our <a class="link" href="/terms">Terms of service</a>. See how
+        we use your data in the <a class="link" href="/privacy">Privacy policy</a>.</small
+      >
       <ValetSignIn v-if="valet" @signed-in="emit('signedIn')" />
       <div v-else-if="clientId">
         <div ref="googleBox" class="google" />
@@ -134,9 +139,12 @@ function changeMode() {
       </button>
       <div class="text-center">
         <span class="mi-tint">{{ signup ? 'Already have an account?' : 'New to Miracker?' }}</span>
-        <button type="button" class="link" @click="changeMode">
+        <button v-if="popup" type="button" class="link" @click="changeMode">
           {{ signup ? 'Sign in' : 'Create account' }}
         </button>
+        <a v-else class="link" :href="signup ? '/#login' : '/#signup'">{{
+          signup ? 'Sign in' : 'Create account'
+        }}</a>
       </div>
       <small v-if="!clientId && dev" class="text-center mi-tint"
         >Local preview · Google sign-in needs a client ID.</small

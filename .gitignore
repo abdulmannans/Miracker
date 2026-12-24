@@ -35,3 +35,4 @@ data/
 !public/miracker-template.csv
 !public/miracker-example.csv
 client_secret*.json
+.vercel/

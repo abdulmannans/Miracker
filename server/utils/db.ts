@@ -38,6 +38,10 @@ async function connect() {
     );
     CREATE INDEX IF NOT EXISTS miracker_expiry ON miracker_sessions(expires);
     CREATE TABLE IF NOT EXISTS miracker_limits (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL);
+    CREATE TABLE IF NOT EXISTS miracker_support (
+      id TEXT PRIMARY KEY, created INTEGER NOT NULL, email TEXT NOT NULL,
+      topic TEXT NOT NULL, message TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS miracker_challenges (nonce TEXT PRIMARY KEY, expires INTEGER NOT NULL);
     CREATE TABLE IF NOT EXISTS miracker_entries (
       owner TEXT NOT NULL REFERENCES miracker_users(id), entry_key TEXT NOT NULL, record TEXT NOT NULL,

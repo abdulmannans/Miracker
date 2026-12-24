@@ -1,6 +1,7 @@
 @import 'tailwindcss' source('../../');
 @import './dashboard.css';
 @import './daily.css';
+@import './public.css';
 
 html {
   background: #080808;

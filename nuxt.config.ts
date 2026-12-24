@@ -4,7 +4,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   telemetry: false,
-  ssr: false,
+  // Public pages have readable HTML. Account data loads in the browser only.
+  ssr: true,
   css: ['@fontsource-variable/inter/index.css', '~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
@@ -45,6 +46,7 @@ export default defineNuxtConfig({
       link: [
         { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'icon', href: '/mark.svg' },
+        { rel: 'apple-touch-icon', href: '/miracker.png' },
       ],
     },
   },

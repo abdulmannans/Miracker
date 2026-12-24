@@ -31,6 +31,7 @@ async function fixture(t) {
 test('Chrome mobile · review, medication, reminders, offline reload, reconnect, conflict and sign out', async (t) => {
   const { api, context, page, button, click, field, text } = await fixture(t)
   await page.goto(api.origin)
+  await page.getByRole('link', { name: 'Get started' }).click()
   await field('Email address').fill('screen@example.test')
   await page.getByPlaceholder('At least 12 characters').fill('Example-temporary.342')
   await click('Create account')
@@ -137,7 +138,7 @@ test('Chrome mobile · review, medication, reminders, offline reload, reconnect,
   assert.equal((await me()).profile.target, 140)
   await click('Customize')
   await click('Sign out')
-  await button('Create account').waitFor()
+  await page.getByRole('link', { name: 'Get started' }).waitFor()
   assert.equal(await page.evaluate(() => localStorage.getItem('miracker:trusted')), null)
 })
 test('Today asks on click, explains blocked permission and leaves the schedule unchanged', async (t) => {
@@ -270,4 +271,36 @@ test('Chrome delivers a simulated push to Miracker after the app tab closes', as
     tag: 'miracker-test',
     tabs: 0,
   })
+})
+
+test('Public pages, interactive preview and private support work without signing in', async (t) => {
+  const { api, page, click, text, field } = await fixture(t)
+  for (const [path, title] of [
+    ['/privacy', 'Privacy policy'],
+    ['/terms', 'Terms of service'],
+    ['/support', 'Contact support'],
+  ]) {
+    const html = await (await fetch(api.origin + path)).text()
+    assert.ok(html.includes('<h1>' + title + '</h1>'))
+  }
+  await page.goto(api.origin)
+  await click('Health')
+  await text('Latest readings')
+  await click('Progress')
+  await click(/Mon 10 minutes/)
+  await text('10 min')
+  await page.getByRole('link', { name: 'Sign in', exact: true }).click()
+  await text('Welcome back')
+  await page.getByRole('link', { name: 'Support', exact: true }).click()
+  await field('Reply email').fill('private@example.test')
+  await page.locator('textarea').fill('Please help with my account.')
+  const sent = page.waitForResponse((r) => r.url() === api.origin + '/api/support')
+  await click('Send message')
+  const response = await sent
+  assert.equal(response.status(), 201)
+  assert.deepEqual(Object.keys(await response.json()), ['id'])
+  await text('We received your request.')
+  await api('support', { email: 'bad', message: 'invalid', topic: 'Other' }, '', 400)
+  const inbox = await fetch(api.origin + '/api/support')
+  assert.ok(!(await inbox.text()).includes('private@example.test'))
 })
