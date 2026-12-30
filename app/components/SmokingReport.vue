@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { smokeStats, smokingCount, valueFor, type Recorder } from '#shared/daily'
+import { money, encodeCounts, totalCounts, type Counts } from '#shared/tracking'
+import { countsFor, spending, smokeStats, smokingCount, valueFor, type Recorder } from '#shared/daily'
 import { dayOffset, niceDate, type Account } from '#shared/health'
 const props = defineProps<{ user: Account; day: string; record: Recorder; pending: boolean; error: string }>()
 const period = ref(7)
@@ -7,10 +8,11 @@ const stats = computed(() => smokeStats(props.user, props.day, period.value))
 const previous = computed(() => smokeStats(props.user, dayOffset(props.day, -period.value), period.value))
 const high = computed(() => Math.max(...stats.value.values.map((n) => n ?? 0), 1))
 const date = ref('')
-const edit = ref(0)
+const edit = ref<Counts>([0, 0, 0])
+const spent = computed(() => spending(props.user, props.day, period.value))
 function view(day: string) {
   date.value = day
-  edit.value = smokingCount(props.user, day) ?? 0
+  edit.value = countsFor(props.user, day)
 }
 async function save(value: string) {
   if (await props.record('smoking', value, date.value)) date.value = ''
@@ -54,6 +56,17 @@ async function save(value: string) {
       }}</span>
     </div>
     <div class="mi-datarow">
+      Small / Large / Unspecified<span class="mi-code">{{ spent.counts.join(' / ') }}</span>
+    </div>
+    <div class="mi-datarow">
+      Recorded spending<span class="mi-code">{{
+        !stats.days || (spent.unknown && spent.unknown === stats.sum) ? '—' : money(spent.amount)
+      }}</span>
+    </div>
+    <p v-if="spent.unknown" class="mi-note">
+      {{ spent.unknown }} excluded from spending because size or price is missing.
+    </p>
+    <div class="mi-datarow">
       Smoke-free days<span class="mi-code">{{ stats.days ? stats.zero : '—' }}</span>
     </div>
     <div class="mi-datarow">
@@ -66,7 +79,7 @@ async function save(value: string) {
       logged). Choose a bar to correct a day. Missing entries stay blank.
     </p>
     <SheetDialog v-if="date" title="Daily count" :busy="pending" @close="date = ''">
-      <form class="stack" @submit.prevent="save(String(edit))">
+      <form class="stack" @submit.prevent="save(encodeCounts(edit))">
         <label
           >Day<input
             type="date"
@@ -75,9 +88,7 @@ async function save(value: string) {
             :max="day"
             @change="view(($event.target as HTMLInputElement).value)"
         /></label>
-        <label
-          >Cigarettes<input v-model.number="edit" type="number" min="0" max="999" required step="1"
-        /></label>
+        <CigaretteFields v-model="edit" />
         <span class="mi-tint"
           >Saved count {{ smokingCount(user, date) ?? '—' }} · Trigger
           {{ valueFor(user, date, 'trigger') ?? '—' }}</span
@@ -92,7 +103,7 @@ async function save(value: string) {
             @click="save('')"
           >
             Clear count</button
-          ><button class="mi-cta" :disabled="pending">Save count</button>
+          ><button class="mi-cta" :disabled="pending || totalCounts(edit) > 999">Save count</button>
         </div>
       </form>
     </SheetDialog>

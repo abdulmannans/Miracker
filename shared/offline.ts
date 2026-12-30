@@ -1,3 +1,4 @@
+import { parseCounts, money, duration } from './tracking.ts'
 import { keyFor, problem, dayIn, scheduled, type Account, type Entry } from './health.ts'
 import { valueFor, validLog } from './daily.ts'
 import { doseIssue } from './routine.ts'
@@ -35,7 +36,12 @@ export function checkAmount(body: Extract<Update, { url: '/api/check' }>['body']
 export function describeUpdate(u: Update) {
   if (u.url === '/api/check') return u.body.day + ' · ' + u.body.task
   if (u.url === '/api/entries') return u.body.rows[0].date + ' · ' + u.body.rows[0].metric
-  return u.body.day + ' · ' + (u.body.kind.startsWith('dose:') ? 'Medication' : u.body.kind)
+  const kind = u.body.kind
+  return (
+    u.body.day +
+    ' · ' +
+    (kind.startsWith('dose:') ? 'Medication' : kind.startsWith('sleep:') ? 'Sleep' : kind)
+  )
 }
 function findReading(user: Account, entry: Entry) {
   return user.entries.find((e) => keyFor(e) === keyFor(entry))
@@ -70,6 +76,17 @@ export function values(user: Account, u: Update) {
   const { kind, day, value } = u.body
   const format = (v?: string) => {
     if (!v) return 'Unlogged'
+    if (kind === 'smoking') {
+      const [small, large, unknown] = parseCounts(v)
+      return small + ' small · ' + large + ' large · ' + unknown + ' unspecified'
+    }
+    if (kind === 'prices')
+      return v
+        .split(':')
+        .map((x) => (x === '-' ? '—' : money(Number(x))))
+        .join(' / ')
+    if (kind.startsWith('sleep:'))
+      return v === 'running' ? 'In bed' : duration(Number(v) - Number(kind.slice(6)))
     if (kind.startsWith('dose:')) {
       const d = JSON.parse(v)
       return [d.name, d.dose, d.status, d.actual].join(' · ')

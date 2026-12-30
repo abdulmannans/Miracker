@@ -221,6 +221,7 @@ watch(today, () => {
               <button :disabled="pending || done" @click="check(task, value + 1)">+ 250 ml</button>
             </div>
           </template>
+          <SleepTracker :user="user" :day="today" :record="record" :pending="pending" />
         </div>
         <MedicationLog :user="user" :today="today" :record="record" :pending="pending" :error="error" />
         <FaithPanel
@@ -363,6 +364,7 @@ watch(today, () => {
       </div>
       <ExerciseReview :user="user" :day="today" :pending="pending" :error="error" :request="request" />
       <MedicationLog history :user="user" :today="today" :record="record" :pending="pending" :error="error" />
+      <SleepTracker report :user="user" :day="today" :record="record" :pending="pending" />
       <SmokingReport
         v-if="profile.tracks.includes('Smoke-free')"
         :user="user"

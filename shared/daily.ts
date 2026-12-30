@@ -1,3 +1,13 @@
+import {
+  validCounts,
+  validPrices,
+  validSleep,
+  parseCounts,
+  totalCounts,
+  cost,
+  pricesFor,
+  type Counts,
+} from './tracking.ts'
 import { dayOffset, type Account, type Profile } from './health.ts'
 import { prayers, prayerPlaces, prayerStatus, fastStatuses } from './preferences.ts'
 import { eligible } from './recipes.ts'
@@ -16,8 +26,13 @@ export function validLog(profile: Profile, kind: string, value: string) {
   const p = profile.prefs
   if (typeof kind !== 'string' || typeof value !== 'string' || value.length > 240) return false
   const clear = value === ''
+  if (kind.startsWith('sleep:')) return validSleep(kind, value)
+  if (kind === 'prices') return profile.tracks.includes('Smoke-free') && validPrices(value)
   if (kind === 'smoking')
-    return profile.tracks.includes('Smoke-free') && (clear || /^(0|[1-9]\d{0,2})$/.test(value))
+    return (
+      profile.tracks.includes('Smoke-free') &&
+      (clear || validCounts(value) || /^(0|[1-9]\d{0,2})$/.test(value))
+    )
   if (kind === 'trigger') return profile.tracks.includes('Smoke-free') && (clear || triggers.includes(value))
   if (kind === 'fast') return !!p?.fasting && (clear || fastStatuses.includes(value))
   if (kind === 'zikr') return !!p?.zikr && (clear || /^\d{1,6}$/.test(value))
@@ -48,11 +63,29 @@ export function validLog(profile: Profile, kind: string, value: string) {
 }
 export function smokingCount(user: Account, day: string) {
   const saved = valueFor(user, day, 'smoking')
-  if (saved !== undefined) return Number(saved)
+  if (saved !== undefined) return totalCounts(parseCounts(saved))
   const entries = user.entries.filter((r) => r.date === day && r.metric === 'cigarettes')
   if (entries.length) return entries.reduce((s, r) => s + Number(r.value), 0)
   if (user.checks.some((c) => c.task === 'Smoke-free' && c.day === day && c.amount)) return 0
   return null
+}
+export function countsFor(user: Account, day: string): Counts {
+  const saved = valueFor(user, day, 'smoking')
+  return saved === undefined ? [0, 0, smokingCount(user, day) ?? 0] : parseCounts(saved)
+}
+export function spending(user: Account, end: string, days: number) {
+  const counts: Counts = [0, 0, 0]
+  let amount = 0,
+    unknown = 0
+  for (let i = 0; i < days; i++) {
+    const day = dayOffset(end, -i)
+    const c = countsFor(user, day)
+    const daily = cost(c, pricesFor(user, day))
+    amount += daily.amount
+    unknown += daily.unknown
+    for (const j of [0, 1, 2] as const) counts[j] += c[j]
+  }
+  return { counts, amount, unknown }
 }
 export function smokeStats(user: Account, end: string, days: number) {
   const values = Array.from({ length: days }, (_, i) => smokingCount(user, dayOffset(end, i + 1 - days)))

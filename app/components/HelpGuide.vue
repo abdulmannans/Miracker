@@ -93,7 +93,7 @@ const guide = [
   [
     'sleep stress',
     'Sleep and stress',
-    'Sleep is recorded in hours. Stress is your own rating from 1 (very low) to 5 (very high). Missing days stay blank.',
+    'Tap Going to bed and I woke up on Today. Progress shows time in bed by bedtime date, separate from manual sleep readings in hours. The timer cannot measure sleep stages. Stress is your own rating from 1 (very low) to 5 (very high). Missing days stay blank.',
   ],
   [
     'routines',
@@ -118,7 +118,7 @@ const guide = [
   [
     'cigarettes',
     'Cigarettes and smoke-free days',
-    'Use + for a cigarette, − to correct a count, or record zero explicitly. Days with no log are excluded from averages. A recorded zero completes the smoke-free task. Correcting it to a positive count reverses that check. Counting cigarettes itself carries no penalty. A daily count replaces the imported total in Progress.',
+    'Use + or − for each size, or record zero explicitly. Set prices in rupees per cigarette on Today. New prices apply from the start of that day. Progress excludes cigarettes without a known size and price from spending. Days with no log are excluded from averages. A recorded zero completes the smoke-free task. Correcting it to a positive count reverses that check. Counting cigarettes itself carries no penalty. A daily count replaces the imported total in Progress.',
   ],
   [
     'diet cuisine',

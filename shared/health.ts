@@ -50,13 +50,13 @@ export function entry(metric: string, date: string, value: string): Entry {
     context: '',
   }
 }
-export function dayIn(zone: string) {
+export function dayIn(zone: string, date = new Date()) {
   return new Intl.DateTimeFormat('sv-SE', {
     year: 'numeric',
     month: '2-digit',
     day: '2-digit',
     timeZone: zone,
-  }).format(new Date())
+  }).format(date)
 }
 export function validDay(s: string) {
   const d = new Date(s + 'T00:00:00Z')

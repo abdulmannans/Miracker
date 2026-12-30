@@ -35,6 +35,17 @@ export default defineEventHandler(async (event) => {
             args: [value, Date.now(), id, day, kind, previous],
           },
   ]
+  if (kind.startsWith('sleep:')) {
+    const start = Number(kind.slice(6))
+    if (value === 'running') {
+      if (previous !== null || day !== dayIn(profile!.zone, new Date(start))) badInput('Check the bedtime.')
+      // Serialize starts across devices, including ones on opposite sides of midnight.
+      records[0] = {
+        sql: "INSERT OR IGNORE INTO miracker_daily(owner,day,kind,value,updated) SELECT ?,?,?,?,? WHERE NOT EXISTS (SELECT 1 FROM miracker_daily WHERE owner=? AND kind LIKE 'sleep:%' AND value='running')",
+        args: [id, day, kind, value, Date.now(), id],
+      }
+    } else if (previous !== 'running') badInput('Start a sleep session first.')
+  }
   if (kind === 'smoking') {
     // Derive the check and trigger cleanup from the actual stored count,
     // even when a stale request loses the race.
