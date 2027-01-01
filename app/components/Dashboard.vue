@@ -321,6 +321,7 @@ watch(today, () => {
     <HealthLog v-else-if="page === 'Health'" :user="user" :today="today" @refresh="reload()" @faq="explain" />
     <HelpGuide v-else-if="page === 'FAQ'" :topic="topic" @back="page = 'Health'" />
     <section v-else class="mi-rewards">
+      <ReportExport :user="user" :today="today" />
       <p v-if="error" role="alert">{{ error }}</p>
       <div class="mi-split">
         <section>

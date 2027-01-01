@@ -337,3 +337,42 @@ test('Chrome mobile · sized cigarettes, spending and persistent sleep timer', a
   await text(/Average per logged day.*<1 min/)
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
 })
+
+test('Report preview, JSON and text downloads and print isolation', async (t) => {
+  const { api, context, page, click, text } = await fixture(t)
+  const { cookie } = await api('auth/email', {
+    action: 'signup',
+    email: 'export@example.test',
+    password: 'Example-temporary.342',
+  })
+  await context.addCookies([{ name: 'miracker_session', value: cookie.split('=')[1], url: api.origin }])
+  await api('profile', { zone: 'UTC', goal: 'Improve sleep', tracks: ['Smoke-free'], target: 70 }, cookie)
+  const day = dayIn('UTC')
+  for (const [kind, value] of [
+    ['prices', '1050:1800'],
+    ['smoking', '1:1:0'],
+  ])
+    await api('daily', { kind, value, day, previous: null }, cookie)
+  await page.goto(api.origin)
+  await text('Daily routine')
+  await click('Progress')
+  await click('Generate report')
+  await page.locator('dialog summary').click()
+  const download = async (name) => {
+    const [file] = await Promise.all([page.waitForEvent('download'), click(name)])
+    const { readFile } = await import('node:fs/promises')
+    return readFile(await file.path(), 'utf8')
+  }
+  const json = await download('Download JSON')
+  assert.equal(JSON.parse(json).summary.knownSpendINR, 28.5)
+  assert.equal(await page.locator('dialog pre').textContent(), json)
+  assert.ok(await page.locator('dialog').evaluate((el) => el.scrollWidth <= el.clientWidth))
+  await page.getByLabel('File format').selectOption('txt')
+  await page.getByLabel('Cigarettes & spending').uncheck()
+  const txt = await download('Download TXT')
+  assert.doesNotMatch(txt, /28.5|Smoke-free|export@example/)
+  await page.emulateMedia({ media: 'print' })
+  assert.equal(await page.locator('#miracker-print').innerText(), txt)
+  assert.equal(await page.locator('main').isVisible(), false)
+  assert.ok((await page.pdf()).length > 3000)
+})
